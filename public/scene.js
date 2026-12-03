@@ -20,7 +20,6 @@
  */
 
 import * as THREE from './three.js?v=2026.11.23-r10';
-import { GLTFLoader } from './vendor/GLTFLoader.js';
 import { loadFootball } from './ball-view.js?v=2026.11.23-r10';
 import {
   BALL_RADIUS,
@@ -38,7 +37,8 @@ import {
   ROOM,
 } from './config.js?v=2026.11.23-r10';
 import { framingFor, projectPoint, projectSphereExtent, unprojectToFloor, unprojectToPlane } from './camera.js?v=2026.11.23-r10';
-import { DPR_CAP, applyTextureSampling, loadGlb, resolveAsset } from './texture-infra.js?v=2026.11.23-r10';
+import { buildAssetRoot, collectTextures, decodeAsset, uploadTextures } from './asset-loader.js?v=2026.11.23-r10';
+import { DPR_CAP, applyTextureSampling, noteDecodedLoad, resolveAsset, transportFor, uploadPolicy } from './texture-infra.js?v=2026.11.23-r10';
 
 export function supportsWebGL2() {
   try {
@@ -393,15 +393,20 @@ export function createScene({ canvas, host }) {
    */
   async function loadRoom() {
     const asset = resolveAsset('room-goal', ROOM_URL.href, renderer);
-    const { gltf, bytes, ms } = await loadGlb(new GLTFLoader(), asset.url, {
+    const budget = uploadPolicy();
+    const decoded = await decodeAsset({
+      url: asset.url,
+      transport: transportFor(asset.url),
+      kind: 'room',
+      maxSide: budget.maxSide,
       label: 'room-goal',
       timeoutMs: 45_000,
-      retries: 1,
-      priority: 'high',
     });
-    const root = gltf.scene;
+    const { root, stats } = buildAssetRoot(decoded);
     applyTextureSampling(root, renderer);
-    console.info(`[room] ${asset.tier} ${Math.round(bytes / 1024)} KiB in ${ms} ms (${asset.reason})`);
+    const uploads = await uploadTextures(renderer, collectTextures(root));
+    noteDecodedLoad({ label: 'room-goal', url: asset.url, stats, uploads });
+    console.info(`[room] ${asset.tier} ${stats.triangles} tris, maps ${stats.images.map((image) => image.width).join('/')} (${asset.reason})`);
     root.name = 'room-model';
     let baseMaterial = null;
     root.traverse((object) => {
