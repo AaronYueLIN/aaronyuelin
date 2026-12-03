@@ -6,6 +6,9 @@ license = "MIT"
 publish = false
 description = "Off-main-thread glTF decode, texture budget, and football mesh resample for aaronyuelin.com"
 
+# Own workspace so this crate stays outside the physics workspace above it.
+[workspace]
+
 [lib]
 crate-type = ["cdylib", "rlib"]
 

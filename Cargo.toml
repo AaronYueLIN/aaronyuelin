@@ -6,6 +6,9 @@ members = [
     "crates/aaronyuelin-xg",
     "crates/aaronyuelin-wasm",
 ]
+# The loader keeps its own lockfile, release profile, and target/ directory.
+# tools/build-loader.sh builds from inside the crate. It is not a second physics world.
+exclude = ["crates/aaronyuelin-loader"]
 
 [workspace.package]
 edition = "2021"
