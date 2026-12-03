@@ -66,6 +66,11 @@
   Content-Type: application/wasm
   X-Content-Type-Options: nosniff
 
+# Prebuilt loader. Filename is not content-hashed, so it keeps the document cache policy.
+/vendor/aaronyuelin-loader/*.wasm
+  ! Content-Type
+  Content-Type: application/wasm
+
 # Public static plaintext notices; no application authentication route.
 /LICENSE.txt
   ! Content-Type

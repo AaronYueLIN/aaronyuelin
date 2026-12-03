@@ -10,6 +10,8 @@
  *     lowered to hide texture cost;
  *   • the 4K tier is used on capable desktop displays, the derived 2K tier on
  *     phones / low-memory / save-data / small-GPU devices;
+ *   • policy.runtimeMaxSide is enforced in memory by the Rust loader. It is the
+ *     authored 4096 ceiling, so current maps are not reduced on disk or on screen;
  *   • a failed load is logged and rethrown — there is no fake ball, no blank
  *     texture and no placeholder geometry;
  *   • the room loads before the ball, so a large ball GLB cannot delay the
@@ -101,6 +103,29 @@ export function selectTier(tiers, facts) {
     return { tier: has2k ? '2k' : 'base', reason: `${facts.deviceMemory} GB device memory` };
   }
   return { tier: '4k', reason: 'capable desktop display' };
+}
+
+/**
+ * Texture ceiling the Rust loader applies while decoding. Images larger than
+ * this are resized in memory; the GLB files are not rewritten. The manifest
+ * value matches the authored 4096 target, so today's maps pass through.
+ * The default is that same ceiling when the inline manifest is absent.
+ */
+export function uploadPolicy() {
+  const n = Number(readManifest()?.policy?.runtimeMaxSide);
+  return { maxSide: Number.isFinite(n) && n >= 1 ? Math.floor(n) : 4096 };
+}
+
+/** Manifest transport for one GLB URL, or the legacy raw-part layout. */
+export function transportFor(url) {
+  const key = String(url).split(/[?#]/)[0].split('/').pop();
+  return readManifest()?.transport?.[key] ?? legacyTransport(url);
+}
+
+/** Record a Worker decode next to the older fetch timings. */
+export function noteDecodedLoad(entry) {
+  state.loads.push(entry);
+  state.lastDecode = entry;
 }
 
 /**
