@@ -11,3 +11,6 @@ Thumbs.db
 *.swp
 *.log
 .wrangler/
+/target/
+crates/aaronyuelin-loader/target/
+**/*.rs.bk

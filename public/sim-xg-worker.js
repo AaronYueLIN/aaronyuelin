@@ -1,6 +1,8 @@
 /**
- * Isolated Rapier Monte Carlo worker for simulated goal probability.
+ * Isolated JS-compat Monte Carlo worker for simulated goal probability.
  * Owns its own world. It never receives the game world's handles.
+ * The homepage loads `sim-xg-worker-wasm.js` instead, so this file stays
+ * off the production module graph.
  */
 import { createWorld, initRapier } from './physics-rapier.js?v=2026.11.23-r10';
 import { freeWorld, simulateBatch } from './sim-xg.js?v=2026.11.23-r10';

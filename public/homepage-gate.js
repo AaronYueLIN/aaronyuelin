@@ -29,7 +29,8 @@ if (mobileDevice) {
   if (button) { button.disabled = false; button.title = 'Replay the goal-frame light show'; }
   for (const image of document.querySelectorAll('img[data-mobile-src]')) image.src = image.dataset.mobileSrc;
   for (const href of [
-    './vendor/rapier/rapier.mjs',
+    './physics-wasm.js?v=2026.11.23-r10',
+    './vendor/aaronyuelin-wasm/aaronyuelin_wasm.js',
     './vendor/three.module.js',
     './vendor/three.core.js',
     './glb-transport.js?v=2026.11.23-r10',
@@ -39,6 +40,7 @@ if (mobileDevice) {
     hint.href = new URL(href, import.meta.url).href;
     document.head.appendChild(hint);
   }
+  import('./writing-door.js').catch(() => {});
   import('./app.js?v=2026.11.23-r10').catch(() => {
     const value = document.querySelector('[data-sim-xg-value]');
     const sr = document.querySelector('[data-sim-xg-sr]');

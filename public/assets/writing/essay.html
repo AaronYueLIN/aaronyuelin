@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Not published yet — Aaron</title>
+<meta name="description" content="This piece is not on the shelf.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f6f5f2">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/writing/writing.css">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Not published yet — Aaron">
+<meta property="og:description" content="This piece is not on the shelf.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Not published yet — Aaron">
+<meta name="twitter:description" content="This piece is not on the shelf.">
+</head>
+<!--
+  Shared essay template. Register a piece in /assets/writing/catalog.json:
+  { "slug", "title", "date": "YYYY-MM-DD", "description", "html" }
+  /writing/<slug> rewrites here until a real file exists at that path.
+-->
+<body class="writing" data-writing="essay">
+<a class="skip" href="#content">Skip to writing</a>
+<main id="content" class="column" tabindex="-1">
+  <nav class="leave" aria-label="Leave this essay">
+    <a href="/" aria-label="Return to the room">Room</a>
+    <a href="/writing/">Writing</a>
+  </nav>
+  <article class="piece" data-piece data-state="unpublished">
+    <p class="piece__date" data-piece-date hidden></p>
+    <h1 data-piece-title>Not published yet</h1>
+    <div class="prose" data-piece-body>
+      <p>This piece is not on the shelf.</p>
+    </div>
+  </article>
+  <p class="colophon"><a href="/">Back to the room</a></p>
+</main>
+<script type="module" src="/assets/writing/writing.js"></script>
+</body>
+</html>

@@ -255,7 +255,7 @@ export function createSimXgClient({
       return null;
     }
     try {
-      worker = new Worker(new URL('./sim-xg-worker.js?v=2026.11.23-r10', import.meta.url), { type: 'module' });
+      worker = new Worker(new URL('./sim-xg-worker-wasm.js?v=2026.11.23-r10', import.meta.url), { type: 'module' });
       worker.onmessage = (event) => {
         const msg = event.data || {};
         if (msg.type === 'ready') {

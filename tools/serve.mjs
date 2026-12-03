@@ -7,7 +7,8 @@
  *   HOST=127.0.0.1 npm start
  *
  * Serves only ./public, resolves index.html for directory requests, and
- * refuses paths that escape the root.
+ * refuses paths that escape the root. A missing /writing/<slug> is rewritten
+ * to the shared essay template, matching public/_redirects on Pages.
  */
 
 import { createReadStream } from 'node:fs';
@@ -38,6 +39,7 @@ const types = {
   '.ico': 'image/x-icon',
   '.webp': 'image/webp',
   '.bin': 'application/octet-stream',
+  '.wasm': 'application/wasm',
 };
 
 async function resolveFile(urlPath) {
@@ -59,6 +61,20 @@ async function resolveFile(urlPath) {
   }
 }
 
+/** One path segment under /writing/ with no static file, served as the essay template. */
+async function writingTemplate(urlPath) {
+  let decoded;
+  try {
+    decoded = decodeURIComponent(urlPath.split('?')[0].split('#')[0]);
+  } catch {
+    return null;
+  }
+  if (!/^\/writing\/[^/]+\/?$/.test(decoded)) return null;
+  const target = join(root, 'assets', 'writing', 'essay.html');
+  const info = await stat(target).then((file) => file, () => null);
+  return info?.isFile() ? target : null;
+}
+
 const server = createServer(async (request, response) => {
   const url = new URL(request.url ?? '/', `http://${request.headers.host ?? 'localhost'}`);
   if (request.method !== 'GET' && request.method !== 'HEAD') {
@@ -66,7 +82,7 @@ const server = createServer(async (request, response) => {
     return;
   }
 
-  const file = await resolveFile(url.pathname);
+  const file = await resolveFile(url.pathname) ?? await writingTemplate(url.pathname);
   if (!file) {
     const notFound = join(root, '404.html');
     const hasPage = await stat(notFound).then(() => true, () => false);
