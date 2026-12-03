@@ -387,3 +387,47 @@ main {
   outline: 2px solid currentColor;
   outline-offset: -2px;
 }
+
+/* The scoreboard is an unlabeled door into /writing. The live xG text stays
+   on its own status node; this hit target does not paint a name on the pitch. */
+.scoreboard__door {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.scoreboard__door:focus {
+  outline: none;
+}
+
+.scoreboard__door:focus-visible {
+  outline: 2px solid #ffc15a;
+  outline-offset: 5px;
+}
+
+/* Paper color matches the writing room so the pitch dissolves into that page. */
+.writing-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: #f6f5f2;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 280ms ease;
+}
+
+.writing-veil.is-in {
+  opacity: 1;
+  pointer-events: auto;
+}
