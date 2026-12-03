@@ -8,9 +8,9 @@
  *     console. A white/untextured frame is never presented as the ball.
  *   • The loader proves the asset before revealing it: a real mesh, UVs and
  *     colour + normal + roughness maps with image dimensions > 2×2.
- *   • It waits for every texture to decode, uploads it with
- *     `renderer.initTexture`, applies anisotropic filtering and a normal
- *     scale that survives the small on-screen size, then compiles the shader.
+ *   • The Rust loader Worker parses the GLB off the main thread and applies
+ *     the texture ceiling in memory. This file uploads the returned bitmaps
+ *     with `renderer.initTexture`, one texture per frame, then compiles the shader.
  *   • The leather gets its own PMREM studio environment, so the grain and
  *     panel seams read even when the room lighting is flat.
  *
@@ -20,9 +20,9 @@
  */
 
 import * as THREE from './three.js?v=2026.11.23-r10';
-import { GLTFLoader } from './vendor/GLTFLoader.js';
-import { BALL_RADIUS, BAR_DEPTH } from './config.js?v=2026.11.23-r10';
-import { applyTextureSampling, loadGlb, resolveAsset } from './texture-infra.js?v=2026.11.23-r10';
+import { BALL_RADIUS } from './config.js?v=2026.11.23-r10';
+import { buildAssetRoot, collectTextures, decodeAsset, uploadTextures } from './asset-loader.js?v=2026.11.23-r10';
+import { applyTextureSampling, noteDecodedLoad, resolveAsset, transportFor, uploadPolicy } from './texture-infra.js?v=2026.11.23-r10';
 
 export const BALL_GLB_URL = new URL('assets/glb/football.4k.b022e4b93a8701be.glb', import.meta.url);
 
@@ -257,15 +257,20 @@ export async function loadFootball({ ballGroup, renderer, camera, scene = null, 
   document.documentElement.dataset.ball = 'loading';
 
   try {
-    const { gltf, bytes, ms } = await loadGlb(new GLTFLoader(), asset.url, {
+    const budget = uploadPolicy();
+    const decoded = await decodeAsset({
+      url: asset.url,
+      transport: transportFor(asset.url),
+      kind: 'football',
+      maxSide: budget.maxSide,
       label: 'football',
       timeoutMs: 90_000,
-      retries: 1,
-      priority: 'low',
     });
-    report.assetBytes = bytes;
-    report.loadMs = ms;
-    const root = gltf.scene;
+    const built = buildAssetRoot(decoded);
+    report.assetBytes = decoded.header.stats.bytes;
+    report.loadMs = decoded.header.stats.wasmMs;
+    report.loader = decoded.header.stats;
+    const root = built.root;
     root.updateMatrixWorld(true);
 
     const meshes = [];
@@ -316,7 +321,8 @@ export async function loadFootball({ ballGroup, renderer, camera, scene = null, 
         anisotropy: texture.anisotropy,
       });
     }
-    for (const texture of unique.keys()) renderer.initTexture(texture);
+    report.uploads = await uploadTextures(renderer, collectTextures(root));
+    noteDecodedLoad({ label: 'football', url: asset.url, stats: decoded.header.stats, uploads: report.uploads });
 
     root.traverse((object) => {
       if (!object.isMesh) return;
