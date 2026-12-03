@@ -47,6 +47,8 @@ Optional: `PORT=8080 npm start`, `HOST=127.0.0.1 npm start`.
 
 You do not need `npm install`. `package.json` pins the Three.js and Rapier versions that were vendored into `public/vendor/`.
 
+The playable page still steps `public/physics-rapier.js`. A first-party Rapier world lives in `crates/` and is prebuilt to `public/vendor/aaronyuelin-wasm/` (`npm run build:wasm` on a machine with Rust; the Pages image is not assumed to have `rustc`). `public/physics-wasm.js` is the swap-shaped facade. `npm run test:parity` checks it against `physics-rapier.js`. The facade is not on the live module graph, so the site does not download two physics engines.
+
 ---
 
 # aaronyuelin
@@ -97,3 +99,5 @@ python3 -m http.server 4173 --directory public
 可选：`PORT=8080 npm start`，`HOST=127.0.0.1 npm start`。
 
 不需要 `npm install`。`package.json` 锁定了放入 `public/vendor/` 的 Three.js 与 Rapier 版本。
+
+线上页面仍由 `public/physics-rapier.js` 步进。第一方 Rapier 世界在 `crates/`，预编译到 `public/vendor/aaronyuelin-wasm/`（在有 Rust 的机器上运行 `npm run build:wasm`；不假定 Pages 镜像里有 `rustc`）。`public/physics-wasm.js` 是可替换的薄封装。`npm run test:parity` 用它对照 `physics-rapier.js`。该封装还不在线上模块图里，因此站点不会同时下载两套物理引擎。

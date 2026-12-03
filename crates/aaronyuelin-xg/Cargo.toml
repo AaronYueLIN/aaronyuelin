@@ -1,0 +1,11 @@
+[package]
+name = "aaronyuelin-xg"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Isolated Monte Carlo shots on aaronyuelin-physics"
+
+[dependencies]
+aaronyuelin-physics = { path = "../aaronyuelin-physics" }
+aaronyuelin-world = { path = "../aaronyuelin-world" }

@@ -1,0 +1,23 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/aaronyuelin-world",
+    "crates/aaronyuelin-physics",
+    "crates/aaronyuelin-xg",
+    "crates/aaronyuelin-wasm",
+]
+
+[workspace.package]
+edition = "2021"
+license = "MIT"
+publish = false
+version = "0.1.0"
+
+# Release matches a normal wasm-pack release build (opt-level 3). The
+# prebuilt artifact is what Cloudflare Pages serves; the Pages image is
+# not assumed to have rustc.
+[profile.release]
+lto = "thin"
+codegen-units = 1
+opt-level = 3
+strip = "symbols"

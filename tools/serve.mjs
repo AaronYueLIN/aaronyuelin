@@ -38,6 +38,7 @@ const types = {
   '.ico': 'image/x-icon',
   '.webp': 'image/webp',
   '.bin': 'application/octet-stream',
+  '.wasm': 'application/wasm',
 };
 
 async function resolveFile(urlPath) {
