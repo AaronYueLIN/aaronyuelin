@@ -1,0 +1,5 @@
+# Parity still compares this artifact with @dimforge/rapier3d-compat, the
+# non-SIMD wasm32 build (no +simd128). Keep the same target features so the
+# prebuilt file is the scalar/wide fallback, not a second SIMD stack.
+[target.wasm32-unknown-unknown]
+rustflags = ["-C", "target-feature=-simd128"]

@@ -1,7 +1,7 @@
 /**
  * Entry point: the one place where physics, view and input meet.
  *
- *   physics.js      fixed-step swept-sphere world — the only owner of position
+ *   physics-wasm.js fixed-step Rapier world — the only owner of position
  *   scene.js        one canvas: camera, real goal lattice, real floor shadow
  *   ball.js         mesh pose from the interpolated physics state
  *   interaction.js  pointer / keyboard → placement or launch velocity only
@@ -19,7 +19,7 @@
 import { createScene, supportsWebGL2 } from './scene.js?v=2026.11.23-r10';
 import { createBall } from './ball.js?v=2026.11.23-r10';
 import { createInteraction } from './interaction.js?v=2026.11.23-r10';
-import { createWorld, initRapier, H, BALL_RADIUS, GOAL, ROOM, openingRect } from './physics-rapier.js?v=2026.11.23-r10';
+import { createWorld, init, wasmReady, H, BALL_RADIUS, GOAL, ROOM, openingRect } from './physics-wasm.js?v=2026.11.23-r10';
 import { CHILD_ROUTE, RESTING, SHOT } from './config.js?v=2026.11.23-r10';
 import { defaultAimPoint, launchFromAim } from './shot.js?v=2026.11.23-r10';
 import { afterFirstPaint } from './texture-infra.js?v=2026.11.23-r10';
@@ -55,7 +55,10 @@ async function boot() {
   // The site always adds the visible-frame boundary (first layer) on top of
   // the pure room physics (second layer). The tests can create a room-only
   // world to verify the room contract independently.
-  await initRapier();
+  // Drag and charge are mounted only after this returns. The handle stays
+  // hidden until interaction.mount(), which runs later in this function.
+  await init();
+  if (!wasmReady()) throw new Error('init() must be awaited before drag-charge');
   const world = createWorld({ viewport: true });
   const events = [];
   const errors = [];
@@ -574,6 +577,7 @@ async function boot() {
   replayControl.run = () => { void replayLightGuide(); };
   if (replayControl.pending) void replayLightGuide();
 
+  if (!wasmReady()) throw new Error('init() must be awaited before drag-charge');
   interaction.mount();
   interactionMounted = true;
   layoutGoal();
