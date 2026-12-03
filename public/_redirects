@@ -1,0 +1,3 @@
+# Missing /writing/<slug> uses the shared template. 200 does not replace a real file.
+/writing/:slug   /assets/writing/essay.html   200
+/writing/:slug/  /assets/writing/essay.html   200

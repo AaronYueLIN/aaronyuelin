@@ -40,6 +40,7 @@ if (mobileDevice) {
     hint.href = new URL(href, import.meta.url).href;
     document.head.appendChild(hint);
   }
+  import('./writing-door.js').catch(() => {});
   import('./app.js?v=2026.11.23-r10').catch(() => {
     const value = document.querySelector('[data-sim-xg-value]');
     const sr = document.querySelector('[data-sim-xg-sr]');
