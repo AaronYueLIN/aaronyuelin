@@ -60,6 +60,12 @@
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
 
+# Prebuilt first-party physics wasm. Same-origin fetch, no COOP/COEP.
+# The filename is stable, so it follows the default must-revalidate cache.
+/vendor/aaronyuelin-wasm/aaronyuelin_wasm_bg.wasm
+  Content-Type: application/wasm
+  X-Content-Type-Options: nosniff
+
 # Public static plaintext notices; no application authentication route.
 /LICENSE.txt
   ! Content-Type

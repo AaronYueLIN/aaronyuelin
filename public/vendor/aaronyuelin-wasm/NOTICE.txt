@@ -1,0 +1,3 @@
+aaronyuelin_wasm_bg.wasm statically includes Rapier (dimforge/rapier 0.36.0, Apache-2.0).
+The license text is public/vendor/rapier/LICENSE.
+The page's own source stays MIT; this notice covers the linked physics engine only.

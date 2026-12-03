@@ -1,0 +1,16 @@
+[package]
+name = "aaronyuelin-physics"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Playable Rapier world for aaronyuelin.com"
+
+[dependencies]
+aaronyuelin-world = { path = "../aaronyuelin-world" }
+# npm @dimforge/rapier3d-compat@0.21.0 is built from Rust Rapier v0.36.0
+# (commit b716d375). crates.io rapier3d 0.21.0 is an older engine and
+# does not match the vendored wasm. No `parallel`, no `simd8`, no
+# `enhanced-determinism`: the compat package is the non-deterministic
+# scalar wasm32 build.
+rapier3d = { version = "=0.36.0", default-features = true }

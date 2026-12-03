@@ -4,9 +4,10 @@
  * This estimates the chance that a shot from the current ball pose, aim and
  * power would send the *whole* ball through a valid opening, under a fixed
  * kick-execution error model. Every trial is a real integration in an
- * *isolated* Rapier world built with the same factory and constants as the
- * playable game (`createWorld` in physics-rapier.js). The game world is
- * never stepped, reset, or written by this module.
+ * *isolated* world the caller supplies, stepped at the same `H` as the
+ * playable wasm world. The game world is never stepped, reset, or written
+ * by this module. The homepage runs trials in `sim-xg-worker-wasm.js`;
+ * `simulateBatch` remains the reference the parity test drives.
  *
  * This is NOT a match-statistics expected-goals (xG) model. There is no
  * goalkeeper. The ten-cell lattice, bar collisions, gravity, drag, mass and
@@ -37,7 +38,7 @@
  */
 
 import { RESTING } from './config.js?v=2026.11.23-r10';
-import { H } from './physics-rapier.js?v=2026.11.23-r10';
+import { H } from './physics-wasm.js?v=2026.11.23-r10';
 
 export const XG_ERROR = Object.freeze({
   yawSigmaRad: (2.5 * Math.PI) / 180,

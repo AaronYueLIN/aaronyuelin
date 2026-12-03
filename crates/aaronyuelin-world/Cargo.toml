@@ -1,0 +1,10 @@
+[package]
+name = "aaronyuelin-world"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Room, ball, shot, and opening constants for aaronyuelin.com"
+
+[dependencies]
+ryu = "1"
