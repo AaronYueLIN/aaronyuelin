@@ -1,5 +1,5 @@
 /**
- * Parity of the native Rapier wasm world with live `physics-rapier.js`.
+ * Parity of the native Rapier wasm world with `physics-rapier.js`.
  * The comparison is exact: the same f32 poses, the same events, the same
  * xG hits. A non-zero delta is a failure, not a tolerance to widen.
  */
@@ -305,5 +305,73 @@ test('static server and Pages headers advertise application/wasm', async () => {
     assert.equal(body.subarray(0, 4).toString('utf8'), '\0asm');
   } finally {
     child.kill('SIGTERM');
+  }
+});
+
+test('homepage module graph loads the wasm facade and not JS-compat Rapier', async () => {
+  const { readFileSync } = await import('node:fs');
+  const path = await import('node:path');
+  const publicRoot = path.resolve(fileURLToPath(new URL('../../public/', import.meta.url)));
+  const specRe = /(?:from\s+|import\s*\(\s*|new\s+URL\(\s*)['"](\.[^'"]+)['"]/g;
+  const preloadRe = /['"](\.\/[^'"]+\.(?:js|mjs))(?:\?[^'"]*)?['"]/g;
+  const scriptRe = /<script\b[^>]*\bsrc="([^"]+\.js)(?:\?[^"]*)?"/g;
+
+  function resolveSpec(fromFile, spec) {
+    const clean = spec.split('?')[0];
+    if (!clean.startsWith('.')) return null;
+    const abs = path.resolve(path.dirname(fromFile), clean);
+    if (abs !== publicRoot && !abs.startsWith(publicRoot + path.sep)) return null;
+    return abs;
+  }
+
+  const indexHtml = await readFile(path.join(publicRoot, 'index.html'), 'utf8');
+  const queue = [];
+  scriptRe.lastIndex = 0;
+  let scriptMatch;
+  while ((scriptMatch = scriptRe.exec(indexHtml))) {
+    queue.push(path.resolve(publicRoot, scriptMatch[1].split('?')[0]));
+  }
+  assert.ok(queue.some((file) => file.endsWith(`${path.sep}homepage-gate.js`)), 'index.html must load homepage-gate.js');
+
+  const seen = new Set();
+  while (queue.length) {
+    const file = queue.pop();
+    if (seen.has(file)) continue;
+    seen.add(file);
+    let text;
+    try {
+      text = readFileSync(file, 'utf8');
+    } catch {
+      continue;
+    }
+    const specs = new Set();
+    const res = [specRe];
+    if (file.endsWith(`${path.sep}homepage-gate.js`)) res.push(preloadRe);
+    for (const re of res) {
+      re.lastIndex = 0;
+      let match;
+      while ((match = re.exec(text))) {
+        if (match[1]) specs.add(match[1]);
+      }
+    }
+    for (const spec of specs) {
+      const next = resolveSpec(file, spec);
+      if (next && !seen.has(next)) queue.push(next);
+    }
+  }
+
+  const rel = [...seen].map((file) => path.relative(publicRoot, file).split(path.sep).join('/')).sort();
+  const banned = rel.filter((name) => name === 'physics-rapier.js'
+    || name === 'sim-xg-worker.js'
+    || name.startsWith('vendor/rapier/'));
+  assert.deepEqual(banned, [], `compat Rapier is on the homepage graph: ${banned.join(', ')}`);
+  for (const required of [
+    'app.js',
+    'physics-wasm.js',
+    'sim-xg-client.js',
+    'sim-xg-worker-wasm.js',
+    'vendor/aaronyuelin-wasm/aaronyuelin_wasm.js',
+  ]) {
+    assert.ok(rel.includes(required), `homepage graph is missing ${required}`);
   }
 });

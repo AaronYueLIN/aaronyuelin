@@ -1,16 +1,21 @@
 /**
  * Isolated xG worker over the same `aaronyuelin-wasm` artifact as the
- * playable world. It is not the worker `sim-xg-client.js` loads.
- * Pointing the client here while `app.js` still imports
- * `physics-rapier.js` would fetch two Rapier engines. Switch both
- * together, then delete `vendor/rapier`.
+ * playable world. `sim-xg-client.js` loads this file. It does not import
+ * the JS-compat Rapier build.
  *
- * Message protocol matches `sim-xg-worker.js`: init, run, cancel, dispose.
- * Chunks yield so a cancel message can land between trials.
+ * Message protocol: init, run, cancel, dispose. A run that arrives before
+ * init finishes waits on the same `init()` promise. Chunks yield so a
+ * cancel message can land between trials.
  */
-import { init, xgCancel, xgDispose, xgPoll, xgStart } from './physics-wasm.js?v=2026.11.23-r10';
+import { init, wasmReady, xgCancel, xgDispose, xgPoll, xgStart } from './physics-wasm.js?v=2026.11.23-r10';
 
 let generation = 0;
+let ready = null;
+
+function ensureInit() {
+  if (!ready) ready = init();
+  return ready;
+}
 
 function yieldSlice() {
   return new Promise((resolve) => {
@@ -22,7 +27,7 @@ self.onmessage = async (event) => {
   const msg = event.data || {};
   if (msg.type === 'init') {
     try {
-      await init();
+      await ensureInit();
       self.postMessage({ type: 'ready' });
     } catch (error) {
       self.postMessage({ type: 'init-error', message: String(error?.message ?? error) });
@@ -31,7 +36,7 @@ self.onmessage = async (event) => {
   }
   if (msg.type === 'cancel') {
     generation += 1;
-    xgCancel(msg.id ?? 0);
+    if (wasmReady()) xgCancel(msg.id ?? 0);
     self.postMessage({ type: 'cancelled', id: msg.id ?? null });
     return;
   }
@@ -46,6 +51,7 @@ self.onmessage = async (event) => {
   const myGen = (generation += 1);
   const spec = { id, ...(msg.spec || {}) };
   try {
+    await ensureInit();
     if (myGen !== generation) {
       self.postMessage({ type: 'cancelled', id });
       return;

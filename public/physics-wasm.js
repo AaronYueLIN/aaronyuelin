@@ -1,11 +1,10 @@
 /**
- * Drop-in shape for `physics-rapier.js`: `init` / `createWorld`, then
- * `step`, `state`, `hold`, `drag`, `launch`, `letRoll`, `reset`.
+ * Live world for the homepage: `init` / `createWorld`, then `step`,
+ * `state`, `hold`, `drag`, `launch`, `letRoll`, `reset`.
  *
- * The live page still imports `physics-rapier.js`. This module is the
- * swap target. It does not load `vendor/rapier`, and nothing in the
- * current module graph imports it, so the site does not fetch two
- * physics engines.
+ * This module does not load the JS-compat Rapier build. That build stays
+ * in the tree for `npm run test:parity` and is not on the homepage graph,
+ * so the page does not fetch two physics engines.
  *
  * JavaScript keeps the frame clock, the camera, the DOM, and Three.js.
  * The wasm module owns the rigid body, the single Rapier step, launch
